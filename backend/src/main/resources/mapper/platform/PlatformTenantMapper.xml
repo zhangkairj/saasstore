@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.platform.PlatformTenantMapper">
+
+  <select id="listAll" resultType="com.saasshangc.infrastructure.persistence.mybatis.platform.PlatformTenantDetail">
+    SELECT id, name, plan_type AS planType, status, expires_at AS expiresAt
+    FROM platform_tenant ORDER BY id
+  </select>
+
+  <select id="findById" resultType="com.saasshangc.infrastructure.persistence.mybatis.platform.PlatformTenantDetail">
+    SELECT id, name, plan_type AS planType, status, expires_at AS expiresAt
+    FROM platform_tenant WHERE id = #{tenantId}
+  </select>
+
+  <insert id="insert">
+    INSERT INTO platform_tenant (name, plan_type, status) VALUES (#{name}, #{planType}, 'ACTIVE')
+  </insert>
+
+  <update id="updateStatus">
+    UPDATE platform_tenant SET status = #{status} WHERE id = #{tenantId}
+  </update>
+
+  <update id="updatePlan">
+    UPDATE platform_tenant SET plan_type = #{planType} WHERE id = #{tenantId}
+  </update>
+
+  <update id="updateExpires">
+    UPDATE platform_tenant SET expires_at = #{expiresAt} WHERE id = #{tenantId}
+  </update>
+
+  <select id="countActive" resultType="int">
+    SELECT COUNT(*) FROM platform_tenant WHERE status = 'ACTIVE'
+  </select>
+
+  <select id="countExpiringBefore" resultType="int">
+    SELECT COUNT(*) FROM platform_tenant
+    WHERE status = 'ACTIVE' AND expires_at IS NOT NULL AND expires_at &lt; #{before}
+  </select>
+</mapper>

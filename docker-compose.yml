@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: saasshangc-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: saasshangc
+      MYSQL_USER: saas
+      MYSQL_PASSWORD: saas
+    ports:
+      - "3306:3306"
+    volumes:
+      - saasshangc_mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  saasshangc_mysql_data:

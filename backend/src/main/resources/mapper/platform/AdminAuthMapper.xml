@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.platform.AdminAuthMapper">
+
+  <select id="findByTenantAndUsername" resultType="com.saasshangc.infrastructure.persistence.mybatis.platform.AdminUserRow">
+    SELECT id,
+           tenant_id AS tenantId,
+           username,
+           password_hash AS passwordHash,
+           role
+    FROM admin_user
+    WHERE tenant_id = #{tenantId}
+      AND username = #{username}
+    LIMIT 1
+  </select>
+
+  <select id="findTenant" resultType="com.saasshangc.infrastructure.persistence.mybatis.platform.TenantRow">
+    SELECT id, plan_type AS planType, status
+    FROM platform_tenant
+    WHERE id = #{tenantId}
+    LIMIT 1
+  </select>
+
+  <update id="updatePasswordHash">
+    UPDATE admin_user
+    SET password_hash = #{passwordHash}, updated_at = CURRENT_TIMESTAMP
+    WHERE tenant_id = #{tenantId} AND username = #{username}
+  </update>
+
+</mapper>

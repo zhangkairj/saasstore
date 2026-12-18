@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.payment.PaymentMapper">
+
+  <insert id="insertPending">
+    INSERT INTO payment_transaction (tenant_id, order_id, amount_fen, status, notify_idempotent_key)
+    VALUES (#{tenantId}, #{orderId}, #{amountFen}, 'PENDING', #{notifyKey})
+  </insert>
+
+  <update id="markSuccess">
+    UPDATE payment_transaction
+    SET status = 'SUCCESS', wx_transaction_id = #{wxTransactionId}
+    WHERE tenant_id = #{tenantId} AND notify_idempotent_key = #{notifyKey} AND status = 'PENDING'
+  </update>
+
+  <select id="findByNotifyKey" resultType="com.saasshangc.infrastructure.persistence.mybatis.payment.PaymentMapper$PaymentRow">
+    SELECT id, order_id AS orderId, status, amount_fen AS amountFen
+    FROM payment_transaction
+    WHERE tenant_id = #{tenantId} AND notify_idempotent_key = #{notifyKey}
+  </select>
+</mapper>

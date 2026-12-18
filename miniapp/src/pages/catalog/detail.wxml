@@ -1,0 +1,14 @@
+<view class="page" wx:if="{{product}}">
+  <text class="title">{{product.title}}</text>
+  <text>面料：{{product.fabricDesc}}</text>
+  <text>{{product.safetyClassLabel}}</text>
+  <view class="sizes">
+    <button wx:for="{{product.skus}}" wx:key="id"
+      disabled="{{!item.inStock}}"
+      data-skuid="{{item.id}}"
+      bindtap="selectSku">
+      {{item.sizeLabel}} {{item.inStock ? '有货' : '无货'}}
+    </button>
+  </view>
+  <button type="primary" bindtap="submitIntent">提交意向单（私下转账）</button>
+</view>

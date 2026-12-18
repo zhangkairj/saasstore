@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.crm.CrmMapper">
+
+  <select id="listBuyers" resultType="com.saasshangc.infrastructure.persistence.mybatis.crm.CrmMapper$BuyerSummaryRow">
+    SELECT b.id AS buyerId, b.nickname,
+           (SELECT COUNT(*) FROM order_header o WHERE o.tenant_id = b.tenant_id AND o.buyer_id = b.id) AS orderCount,
+           (SELECT COALESCE(SUM(o.paid_fen), 0) FROM order_header o WHERE o.tenant_id = b.tenant_id AND o.buyer_id = b.id) AS paidTotalFen
+    FROM buyer b
+    WHERE b.tenant_id = #{tenantId}
+    ORDER BY b.id DESC
+  </select>
+
+  <insert id="insertTag">
+    INSERT INTO buyer_tag (tenant_id, buyer_id, tag) VALUES (#{tenantId}, #{buyerId}, #{tag})
+  </insert>
+
+  <select id="listTags" resultType="string">
+    SELECT tag FROM buyer_tag WHERE tenant_id = #{tenantId} AND buyer_id = #{buyerId}
+  </select>
+</mapper>

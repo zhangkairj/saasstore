@@ -1,0 +1,9 @@
+spring:
+  flyway:
+    enabled: true
+app:
+  dev:
+    reset-seller-password: true
+  jwt:
+    secret: test-secret-key-at-least-thirty-two-bytes-long
+    expiration-ms: 3600000

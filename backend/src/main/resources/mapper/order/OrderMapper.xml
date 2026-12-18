@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.order.OrderMapper">
+
+  <insert id="insertHeader" useGeneratedKeys="true" keyProperty="o.id">
+    INSERT INTO order_header (tenant_id, order_no, type, source, buyer_id, intent_order_id,
+      paid_fen, freight_fen, status, ship_tracking_no, profit_fen)
+    VALUES (#{tenantId}, #{o.orderNo}, #{o.type}, #{o.source}, #{o.buyerId}, #{o.intentOrderId},
+      #{o.paidFen}, #{o.freightFen}, #{o.status}, #{o.shipTrackingNo}, #{o.profitFen})
+  </insert>
+
+  <insert id="insertLine">
+    INSERT INTO order_line (tenant_id, order_id, sku_id, qty, unit_price_fen, unit_cost_fen)
+    VALUES (#{tenantId}, #{orderId}, #{skuId}, #{qty}, #{unitPriceFen}, #{unitCostFen})
+  </insert>
+
+  <select id="listOrders" resultType="com.saasshangc.application.order.OrderViewDto">
+    SELECT h.id, h.order_no AS orderNo, h.source, h.paid_fen AS paidFen, h.freight_fen AS freightFen,
+           h.profit_fen AS profitFen, h.status, h.created_at AS createdAt
+    FROM order_header h
+    WHERE h.tenant_id = #{tenantId}
+    ORDER BY h.id DESC
+  </select>
+
+  <select id="listByBuyer" resultType="com.saasshangc.application.order.OrderViewDto">
+    SELECT h.id, h.order_no AS orderNo, h.source, h.paid_fen AS paidFen, h.freight_fen AS freightFen,
+           h.profit_fen AS profitFen, h.status, h.created_at AS createdAt
+    FROM order_header h
+    WHERE h.tenant_id = #{tenantId} AND h.buyer_id = #{buyerId}
+    ORDER BY h.id DESC
+  </select>
+
+  <select id="findById" resultType="com.saasshangc.infrastructure.persistence.mybatis.order.OrderHeaderRow">
+    SELECT id, buyer_id AS buyerId, paid_fen AS paidFen, status, type
+    FROM order_header
+    WHERE tenant_id = #{tenantId} AND id = #{orderId}
+  </select>
+
+  <update id="updateStatus">
+    UPDATE order_header SET status = #{status}
+    WHERE tenant_id = #{tenantId} AND id = #{orderId}
+  </update>
+
+  <select id="listBetween" resultType="com.saasshangc.infrastructure.persistence.mybatis.order.OrderRowForReport">
+    SELECT h.source,
+           h.paid_fen AS paidFen,
+           COALESCE((SELECT SUM(l.qty) FROM order_line l WHERE l.tenant_id = h.tenant_id AND l.order_id = h.id), 0) AS qty,
+           h.profit_fen AS profitFen
+    FROM order_header h
+    WHERE h.tenant_id = #{tenantId}
+      AND h.created_at &gt;= #{from}
+      AND h.created_at &lt; #{to}
+  </select>
+</mapper>

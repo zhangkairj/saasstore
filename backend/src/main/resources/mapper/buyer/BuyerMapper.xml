@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.buyer.BuyerMapper">
+  <select id="findIdByOpenid" resultType="long">
+    SELECT id FROM buyer WHERE tenant_id = #{tenantId} AND openid = #{openid} LIMIT 1
+  </select>
+  <insert id="insert">
+    INSERT INTO buyer (tenant_id, openid, nickname) VALUES (#{tenantId}, #{openid}, #{nickname})
+  </insert>
+</mapper>

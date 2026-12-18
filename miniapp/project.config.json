@@ -1,0 +1,14 @@
+{
+  "miniprogramRoot": "src/",
+  "projectname": "saasshangc-miniapp",
+  "description": "童装私域买家端",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram"
+}

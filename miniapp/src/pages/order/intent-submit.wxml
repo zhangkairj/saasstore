@@ -1,0 +1,5 @@
+<view class="page">
+  <text>{{title}}</text>
+  <text>基础版：请微信私下转账给卖家，无需在线支付。</text>
+  <button type="primary" bindtap="confirm">确认提交意向单</button>
+</view>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.buyer.IntentOrderMapper">
+  <insert id="insert">
+    INSERT INTO intent_order (tenant_id, buyer_id, sku_id, qty, status)
+    VALUES (#{tenantId}, #{buyerId}, #{skuId}, #{qty}, 'PENDING')
+  </insert>
+  <select id="listByBuyer" resultType="com.saasshangc.application.buyer.IntentOrderViewDto">
+    SELECT io.id, io.sku_id AS skuId, io.qty, io.status, io.created_at AS createdAt,
+           s.size_label AS sizeLabel, p.title AS productTitle
+    FROM intent_order io
+    JOIN sku s ON s.tenant_id = io.tenant_id AND s.id = io.sku_id
+    JOIN product p ON p.tenant_id = io.tenant_id AND p.id = s.product_id
+    WHERE io.tenant_id = #{tenantId} AND io.buyer_id = #{buyerId}
+    ORDER BY io.id DESC
+  </select>
+  <select id="listByTenant" resultType="com.saasshangc.application.buyer.IntentOrderViewDto">
+    SELECT io.id, io.sku_id AS skuId, io.qty, io.status, io.created_at AS createdAt,
+           s.size_label AS sizeLabel, p.title AS productTitle
+    FROM intent_order io
+    JOIN sku s ON s.tenant_id = io.tenant_id AND s.id = io.sku_id
+    JOIN product p ON p.tenant_id = io.tenant_id AND p.id = s.product_id
+    WHERE io.tenant_id = #{tenantId}
+    ORDER BY io.id DESC
+  </select>
+  <select id="findById" resultType="com.saasshangc.infrastructure.persistence.mybatis.buyer.IntentOrderRow">
+    SELECT id, buyer_id AS buyerId, sku_id AS skuId, qty, status
+  FROM intent_order
+    WHERE tenant_id = #{tenantId} AND id = #{id}
+  </select>
+
+  <update id="updateStatus">
+    UPDATE intent_order SET status = #{status}, updated_at = NOW()
+    WHERE tenant_id = #{tenantId} AND id = #{id}
+  </update>
+</mapper>

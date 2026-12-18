@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.promotion.PromotionMapper">
+
+  <select id="listActive" resultType="com.saasshangc.infrastructure.persistence.mybatis.promotion.PromotionMapper$PromotionRow">
+    SELECT id, name, type, active FROM promotion
+    WHERE tenant_id = #{tenantId} AND active = 1
+    ORDER BY id DESC
+  </select>
+
+  <insert id="insertPromotion" useGeneratedKeys="true" keyProperty="row.id">
+    INSERT INTO promotion (tenant_id, name, type, active)
+    VALUES (#{tenantId}, #{row.name}, #{row.type}, 1)
+  </insert>
+
+  <insert id="insertRule">
+    INSERT INTO promotion_rule (tenant_id, promotion_id, min_amount_fen, min_pieces, discount_fen, special_price_fen)
+    VALUES (#{tenantId}, #{promotionId}, #{minAmountFen}, #{minPieces}, #{discountFen}, #{specialPriceFen})
+  </insert>
+
+  <select id="listFullReductionRules" resultType="com.saasshangc.infrastructure.persistence.mybatis.promotion.PromotionMapper$RuleRow">
+    SELECT r.promotion_id AS promotionId, r.min_amount_fen AS minAmountFen, r.discount_fen AS discountFen
+    FROM promotion_rule r
+    JOIN promotion p ON p.tenant_id = r.tenant_id AND p.id = r.promotion_id
+    WHERE r.tenant_id = #{tenantId} AND p.type = 'FULL_REDUCTION' AND p.active = 1
+  </select>
+</mapper>

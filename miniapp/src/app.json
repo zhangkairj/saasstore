@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/catalog/list",
+    "pages/catalog/detail",
+    "pages/order/intent-submit",
+    "pages/order/pay",
+    "pages/groupbuy/zone",
+    "pages/user/center"
+  ],
+  "window": {
+    "navigationBarTitleText": "童装私域选款",
+    "navigationBarBackgroundColor": "#ffffff"
+  }
+}

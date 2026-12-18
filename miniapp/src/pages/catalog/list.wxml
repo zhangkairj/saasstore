@@ -1,0 +1,7 @@
+<view class="page">
+  <button bindtap="goCenter">个人中心</button>
+  <view wx:for="{{products}}" wx:key="id" class="item" data-id="{{item.id}}" bindtap="openDetail">
+    <text>{{item.title}}</text>
+    <text class="tag">{{item.safetyClassLabel}}</text>
+  </view>
+</view>

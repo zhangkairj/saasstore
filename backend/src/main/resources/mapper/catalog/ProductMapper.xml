@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.catalog.ProductMapper">
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="p.id">
+    INSERT INTO product (tenant_id, category_id, title, fabric_desc, safety_class_label,
+      size_chart_json, status, markup_rate)
+    VALUES (#{tenantId}, #{p.categoryId}, #{p.title}, #{p.fabricDesc}, #{p.safetyClassLabel},
+      #{p.sizeChartJson}, #{p.status}, #{p.markupRate})
+  </insert>
+
+  <select id="findById" resultType="com.saasshangc.domain.catalog.Product">
+    SELECT id, category_id AS categoryId, title, fabric_desc AS fabricDesc,
+           safety_class_label AS safetyClassLabel, size_chart_json AS sizeChartJson,
+           status, markup_rate AS markupRate
+    FROM product
+    WHERE tenant_id = #{tenantId} AND id = #{id}
+  </select>
+
+  <select id="list" resultType="com.saasshangc.domain.catalog.Product">
+    SELECT id, category_id AS categoryId, title, fabric_desc AS fabricDesc,
+           safety_class_label AS safetyClassLabel, size_chart_json AS sizeChartJson,
+           status, markup_rate AS markupRate
+    FROM product
+    WHERE tenant_id = #{tenantId}
+      AND status != 'ARCHIVED'
+    <if test="categoryId != null">
+      AND category_id = #{categoryId}
+    </if>
+    ORDER BY id DESC
+  </select>
+
+  <update id="updateStatus">
+    UPDATE product SET status = #{status}, updated_at = NOW()
+    WHERE tenant_id = #{tenantId} AND id = #{productId}
+  </update>
+
+  <select id="findSlowMovingProductIds" resultType="long">
+    SELECT p.id FROM product p
+    WHERE p.tenant_id = #{tenantId}
+      AND p.status != 'ARCHIVED'
+      AND p.created_at &lt; DATE_SUB(NOW(), INTERVAL #{days} DAY)
+      AND NOT EXISTS (
+        SELECT 1 FROM order_line ol
+        INNER JOIN sku s ON s.tenant_id = ol.tenant_id AND s.id = ol.sku_id
+        WHERE ol.tenant_id = p.tenant_id AND s.product_id = p.id
+      )
+  </select>
+
+  <select id="listInventory" resultType="com.saasshangc.infrastructure.persistence.mybatis.catalog.InventoryRow">
+    SELECT p.id AS productId, p.title AS productTitle, p.status AS productStatus,
+           s.size_label AS sizeLabel, s.stock_qty AS stockQty
+    FROM product p
+    INNER JOIN sku s ON s.tenant_id = p.tenant_id AND s.product_id = p.id
+    WHERE p.tenant_id = #{tenantId} AND p.status != 'ARCHIVED'
+    ORDER BY p.id, s.size_label
+  </select>
+</mapper>

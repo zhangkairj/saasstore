@@ -1,0 +1,6 @@
+<view class="page">
+  <text>订单 #{{orderId}}</text>
+  <button wx:if="{{canPay}}" bindtap="onPay">微信支付</button>
+  <text wx:else>基础版店铺仅支持意向单</text>
+  <text wx:if="{{payResult}}">{{payResult}}</text>
+</view>

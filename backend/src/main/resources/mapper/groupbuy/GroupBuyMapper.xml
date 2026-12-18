@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.groupbuy.GroupBuyMapper">
+
+  <insert id="insertCampaign" useGeneratedKeys="true" keyProperty="c.id">
+    INSERT INTO group_buy_campaign (tenant_id, product_id, status, target_per_size_json, eta_desc)
+    VALUES (#{tenantId}, #{c.productId}, #{c.status}, #{c.targetPerSizeJson}, #{c.etaDesc})
+  </insert>
+
+  <select id="findCampaign" resultType="com.saasshangc.domain.groupbuy.GroupBuyCampaign">
+    SELECT id, product_id AS productId, status, target_per_size_json AS targetPerSizeJson, eta_desc AS etaDesc
+    FROM group_buy_campaign
+    WHERE tenant_id = #{tenantId} AND id = #{campaignId}
+  </select>
+
+  <insert id="insertParticipation">
+    INSERT INTO group_buy_participation (tenant_id, campaign_id, sku_id, buyer_id, intent_id, qty)
+    VALUES (#{tenantId}, #{campaignId}, #{skuId}, #{buyerId}, #{intentId}, #{qty})
+  </insert>
+
+  <select id="sumQtyBySizeForCampaign" resultType="com.saasshangc.infrastructure.persistence.mybatis.groupbuy.SizeQtyRow">
+    SELECT s.size_label AS sizeLabel, COALESCE(SUM(p.qty), 0) AS qty
+    FROM group_buy_participation p
+    JOIN sku s ON s.tenant_id = p.tenant_id AND s.id = p.sku_id
+    WHERE p.tenant_id = #{tenantId} AND p.campaign_id = #{campaignId}
+    GROUP BY s.size_label
+  </select>
+
+  <update id="updateStatus">
+    UPDATE group_buy_campaign SET status = #{status}
+    WHERE tenant_id = #{tenantId} AND id = #{campaignId}
+  </update>
+
+  <select id="listOpenWithProgress" resultType="com.saasshangc.infrastructure.persistence.mybatis.groupbuy.GroupBuyMapper$CampaignProgressRow">
+    SELECT c.id, c.product_id AS productId, c.status, c.target_per_size_json AS targetPerSizeJson, c.eta_desc AS etaDesc
+    FROM group_buy_campaign c
+    WHERE c.tenant_id = #{tenantId} AND c.status IN ('OPEN', 'FULFILLED')
+    ORDER BY c.id DESC
+  </select>
+
+  <update id="markFailNotifySent">
+    UPDATE group_buy_campaign SET fail_notify_sent = 1
+    WHERE tenant_id = #{tenantId} AND id = #{campaignId}
+  </update>
+
+  <select id="listBuyerIdsForCampaign" resultType="long">
+    SELECT DISTINCT buyer_id FROM group_buy_participation
+    WHERE tenant_id = #{tenantId} AND campaign_id = #{campaignId}
+  </select>
+</mapper>

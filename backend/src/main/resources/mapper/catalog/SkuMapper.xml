@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.catalog.SkuMapper">
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="sku.id">
+    INSERT INTO sku (tenant_id, product_id, size_label, cost_fen, price_fen,
+      suggest_price_fen, stock_qty, out_of_stock)
+    VALUES (#{tenantId}, #{sku.productId}, #{sku.sizeLabel}, #{sku.costFen}, #{sku.priceFen},
+      #{sku.suggestPriceFen}, #{sku.stockQty}, #{sku.outOfStock})
+  </insert>
+
+  <select id="findById" resultType="com.saasshangc.domain.catalog.Sku">
+    SELECT id, product_id AS productId, size_label AS sizeLabel, cost_fen AS costFen,
+           price_fen AS priceFen, suggest_price_fen AS suggestPriceFen,
+           stock_qty AS stockQty, out_of_stock AS outOfStock
+    FROM sku WHERE tenant_id = #{tenantId} AND id = #{id}
+  </select>
+
+  <select id="listByProduct" resultType="com.saasshangc.domain.catalog.Sku">
+    SELECT id, product_id AS productId, size_label AS sizeLabel, cost_fen AS costFen,
+           price_fen AS priceFen, suggest_price_fen AS suggestPriceFen,
+           stock_qty AS stockQty, out_of_stock AS outOfStock
+    FROM sku WHERE tenant_id = #{tenantId} AND product_id = #{productId}
+    ORDER BY size_label
+  </select>
+
+  <update id="updateStock">
+    UPDATE sku SET stock_qty = #{stockQty}, out_of_stock = #{outOfStock}, updated_at = NOW()
+    WHERE tenant_id = #{tenantId} AND id = #{id}
+  </update>
+</mapper>

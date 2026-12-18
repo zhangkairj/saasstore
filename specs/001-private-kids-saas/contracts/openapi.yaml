@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: 童装私域 SaaS API
+  version: 0.1.0
+  description: |
+    买家、卖家、平台三套前缀。所有业务接口（除登录/健康检查）需 JWT + 租户上下文。
+    标记 x-feature: PRO 的接口在基础版租户返回 403 FEATURE_NOT_AVAILABLE。
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  headers:
+    X-Tenant-Id:
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    MoneyFen:
+      type: integer
+      format: int64
+      description: 金额，单位分
+    ApiError:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+    SkuStock:
+      type: object
+      properties:
+        id: { type: integer }
+        sizeLabel: { type: string }
+        priceFen: { $ref: '#/components/schemas/MoneyFen' }
+        inStock: { type: boolean }
+    CreateIntentRequest:
+      type: object
+      required: [skuId, qty]
+      properties:
+        skuId: { type: integer }
+        qty: { type: integer, minimum: 1 }
+        addressId: { type: integer }
+paths:
+  /buyer/v1/categories:
+    get:
+      tags: [Buyer]
+      summary: 分类列表
+      parameters:
+        - $ref: '#/components/headers/X-Tenant-Id'
+      responses:
+        '200':
+          description: OK
+  /buyer/v1/products:
+    get:
+      tags: [Buyer]
+      summary: 商品列表（私域店内，非公域搜索）
+      parameters:
+        - name: categoryId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /buyer/v1/products/{productId}:
+    get:
+      tags: [Buyer]
+      summary: 商品详情（图、面料、A 类、尺码表、SKU 库存）
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /buyer/v1/intent-orders:
+    post:
+      tags: [Buyer]
+      summary: 提交意向单（基础版）
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateIntentRequest' }
+      responses:
+        '201': { description: Created }
+    get:
+      tags: [Buyer]
+      summary: 我的意向/订单
+      responses:
+        '200': { description: OK }
+  /buyer/v1/group-buy/campaigns:
+    get:
+      tags: [Buyer]
+      summary: 拼单专区（阶段 2）
+      responses:
+        '200': { description: OK }
+  /buyer/v1/orders/{orderId}/pay:
+    post:
+      tags: [Buyer]
+      summary: 发起微信支付
+      x-feature: PRO
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: 预支付参数 }
+        '403': { description: 基础版不可用 }
+  /admin/v1/products:
+    post:
+      tags: [Seller]
+      summary: 新增商品
+      responses:
+        '201': { description: Created }
+    get:
+      tags: [Seller]
+      summary: 商品列表
+      responses:
+        '200': { description: OK }
+  /admin/v1/products/{productId}/skus/batch:
+    post:
+      tags: [Seller]
+      summary: 批量录入尺码 SKU
+      responses:
+        '200': { description: OK }
+  /admin/v1/skus/{skuId}/stock/adjust:
+    post:
+      tags: [Seller]
+      summary: 库存调整（幂等键 Idempotency-Key）
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+  /admin/v1/orders:
+    get:
+      tags: [Seller]
+      summary: 订单列表
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Seller]
+      summary: 手工补录/确认订单（含运费、来源）
+      responses:
+        '201': { description: Created }
+  /admin/v1/reports/profit:
+    get:
+      tags: [Seller]
+      summary: 毛利报表（日/周/月，分来源）
+      parameters:
+        - name: period
+          in: query
+          schema: { type: string, enum: [day, week, month] }
+      responses:
+        '200': { description: OK }
+  /admin/v1/group-buy/campaigns:
+    post:
+      tags: [Seller]
+      summary: 开启/配置拼单（阶段 2）
+      responses:
+        '201': { description: Created }
+  /admin/v1/products/import:
+    post:
+      tags: [Seller]
+      summary: Excel 批量导入
+      x-feature: PRO
+      responses:
+        '202': { description: Accepted }
+  /platform/v1/tenants:
+    get:
+      tags: [Platform]
+      summary: 租户列表（阶段 3）
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Platform]
+      summary: 开通租户
+      responses:
+        '201': { description: Created }
+  /platform/v1/tenants/{tenantId}/plan:
+    patch:
+      tags: [Platform]
+      summary: 切换基础版/专业版
+      responses:
+        '200': { description: OK }
+  /webhooks/wechat/pay:
+    post:
+      tags: [Webhook]
+      security: []
+      summary: 微信支付回调（验签 + 幂等）
+      x-feature: PRO
+      responses:
+        '200': { description: OK }

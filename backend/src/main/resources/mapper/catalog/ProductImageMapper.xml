@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saasshangc.infrastructure.persistence.mybatis.catalog.ProductImageMapper">
+  <insert id="insert">
+    INSERT INTO product_image (tenant_id, product_id, url, sort_order)
+    VALUES (#{tenantId}, #{productId}, #{url}, #{sortOrder})
+  </insert>
+  <select id="listUrls" resultType="string">
+    SELECT url FROM product_image
+    WHERE tenant_id = #{tenantId} AND product_id = #{productId}
+    ORDER BY sort_order
+  </select>
+</mapper>
