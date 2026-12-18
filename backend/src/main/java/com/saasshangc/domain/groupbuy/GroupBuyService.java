@@ -2,6 +2,8 @@ package com.saasshangc.domain.groupbuy;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.saasshangc.domain.catalog.ProductRepository;
+import com.saasshangc.domain.catalog.Sku;
 import com.saasshangc.infrastructure.persistence.mybatis.groupbuy.GroupBuyMapper;
 import com.saasshangc.infrastructure.tenant.TenantContextHolder;
 import com.saasshangc.infrastructure.persistence.mybatis.groupbuy.SizeQtyRow;
@@ -15,10 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class GroupBuyService {
 
   private final GroupBuyMapper groupBuyMapper;
+  private final ProductRepository productRepository;
   private final ObjectMapper objectMapper;
 
-  public GroupBuyService(GroupBuyMapper groupBuyMapper, ObjectMapper objectMapper) {
+  public GroupBuyService(
+      GroupBuyMapper groupBuyMapper,
+      ProductRepository productRepository,
+      ObjectMapper objectMapper) {
     this.groupBuyMapper = groupBuyMapper;
+    this.productRepository = productRepository;
     this.objectMapper = objectMapper;
   }
 
@@ -41,6 +48,11 @@ public class GroupBuyService {
         .orElseThrow(() -> new IllegalArgumentException("campaign not found"));
     if (!"OPEN".equals(campaign.getStatus())) {
       throw new IllegalArgumentException("campaign not open");
+    }
+    Sku sku = productRepository.findSku(tenantId, skuId)
+        .orElseThrow(() -> new IllegalArgumentException("sku not found"));
+    if (sku.getProductId() != campaign.getProductId()) {
+      throw new IllegalArgumentException("sku does not belong to campaign product");
     }
     groupBuyMapper.insertParticipation(tenantId, campaignId, skuId, buyerId, intentId, qty);
     refreshFulfillment(tenantId, campaign);
